@@ -12,4 +12,12 @@ Building and exploring gene-disease knowledge graphs with NetworkX, starting fro
 
 **Stack:** Python · NetworkX · pandas · matplotlib
 
-The scripts use local paths for the CSV. Point them at `curated_Disgenet.csv` in this repo.
+## Run it
+
+```bash
+pip install -r requirements.txt
+python data_analysis.py
+python sample_graphs.py
+```
+
+The scripts read `curated_Disgenet.csv` from this folder, so they run from a fresh clone. Each file is split into `# %%` cells, so you can also step through it interactively in VS Code or Jupyter.

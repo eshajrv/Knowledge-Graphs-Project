@@ -1,4 +1,5 @@
 #%%
+from pathlib import Path
 import networkx as nx
 
 # %%
@@ -8,8 +9,8 @@ import matplotlib.pyplot as plt
 import scipy as sp
 
 # Load the CSV file
-csv_file = '/Users/eshav/Downloads/curated_Disgenet.csv' 
-df = pd.read_csv(csv_file, delimiter=';')
+csv_file = Path(__file__).resolve().parent / 'curated_Disgenet.csv'
+df = pd.read_csv(csv_file, delimiter=';', encoding='utf-8-sig')
 
 # Select only the relevant columns
 edges_df = df[(df['score'] > 0.7) & (df['DSI'] > 0.5)]
@@ -17,9 +18,9 @@ edges_df = df[(df['score'] > 0.7) & (df['DSI'] > 0.5)]
 # Create an empty graph
 G = nx.Graph()
 
-# Add edges to the graph
-for index, row in edges_df.iterrows():
-    G.add_edge(row['geneId'], row['score'])
+# Connect each gene to its associated disease, weighted by the DisGeNET score
+for _, row in edges_df.iterrows():
+    G.add_edge(row['geneSymbol'], row['diseaseName'], weight=row['score'])
 
 layouts = [nx.spring_layout, nx.shell_layout, nx.circular_layout]
 
@@ -63,7 +64,7 @@ for v,w in G.edges:
         G.edges[v,w]["internal"] = False
 
 internal = [e for e in G.edges if G.edges[e]["internal"]]
-external = [e for e in G.edges if ~G.edges[e]["internal"]]
+external = [e for e in G.edges if not G.edges[e]["internal"]]
 
 nx.draw_networkx_nodes(G, karate_pos, node_color=node_colors)
 nx.draw_networkx_labels(G, karate_pos)
@@ -105,9 +106,12 @@ nx.draw_networkx_edges(G, weighted_pos, edgelist=internal, edge_color="gray")
 nx.draw_networkx_edges(G, weighted_pos, edgelist=external, edge_color="gray", style="dashed")
 
 # %%
-G = nx.read_gexf("/Users/eshav/Downloads/klas12b-net-1.gexf", node_type=int)
-student_pos = nx.spring_layout(G, k=1.5)
-nx.draw_networkx(G, student_pos, arrowsize=20)
+# Knecht classroom network (klas12b-net-1.gexf from the NetworkX gallery); not included in this repo
+gexf_file = Path(__file__).resolve().parent / 'klas12b-net-1.gexf'
+if gexf_file.exists():
+    G = nx.read_gexf(gexf_file, node_type=int)
+    student_pos = nx.spring_layout(G, k=1.5)
+    nx.draw_networkx(G, student_pos, arrowsize=20)
 
 # %%
 

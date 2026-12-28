@@ -1,12 +1,13 @@
 # %%
+from pathlib import Path
 import pandas as pandas
 import matplotlib.pyplot as plt
 import numpy as np
 
 # %%
-main_file = '/Users/eshav/Downloads/curated_Disgenet.csv'
+main_file = Path(__file__).resolve().parent / 'curated_Disgenet.csv'
 
-df = pandas.read_csv(main_file, delimiter=';')
+df = pandas.read_csv(main_file, delimiter=';', encoding='utf-8-sig')
 print(df.head())
 
 # %%
